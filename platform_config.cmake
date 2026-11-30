@@ -65,11 +65,17 @@ add_definitions(-DSLI_SI917B0)
 # error rather than a no-op. Without the AI player there is no decoder_mp3.c in
 # the build to redirect anyway.
 if(CONFIG_MP3_DECODER_STATIC_BUF STREQUAL "y" AND CONFIG_ENABLE_AI_PLAYER STREQUAL "y")
+    if(EXISTS "${TOP_SOURCE_DIR}/src/components/media/audio_player/src/decoder/decoder_mp3.c")
+        set(_siwx_mp3_decoder "${TOP_SOURCE_DIR}/src/components/media/audio_player/src/decoder/decoder_mp3.c")
+    else()
+        set(_siwx_mp3_decoder "${TOP_SOURCE_DIR}/src/audio_player/src/decoder/decoder_mp3.c")
+    endif()
     cmake_language(DEFER CALL set_source_files_properties
-        "${TOP_SOURCE_DIR}/src/audio_player/src/decoder/decoder_mp3.c"
+        "${_siwx_mp3_decoder}"
         TARGET_DIRECTORY audio_player
         PROPERTIES COMPILE_OPTIONS
             "-include;${PLATFORM_PATH}/mcu/include/mp3_malloc_platform.h")
+    unset(_siwx_mp3_decoder)
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)
